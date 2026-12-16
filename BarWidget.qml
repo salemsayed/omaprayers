@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -44,8 +45,8 @@ BarWidget {
     ? Style.space(2)
     : Style.space(1)
   readonly property color chipForeground: prayerSoon
-    ? Color.accent
-    : (bar ? bar.barForeground : Color.foreground)
+    ? Commons.Color.accent
+    : (bar ? bar.barForeground : Commons.Color.foreground)
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
   readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
@@ -147,7 +148,7 @@ BarWidget {
     textRotation: root.vertical ? 90 : 0
     tooltipText: root.tooltipText
     active: root.prayerSoon
-    activeColor: Color.accent
+    activeColor: Commons.Color.accent
     dimmed: root.unavailable
 
     onPressed: function(buttonCode) {
@@ -219,7 +220,7 @@ BarWidget {
           x: miniStrip.place(root.dayFraction, width)
           width: Style.space(2)
           height: parent.height
-          color: Color.accent
+          color: Commons.Color.accent
         }
       }
 

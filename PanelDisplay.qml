@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -119,7 +120,7 @@ Column {
       anchors.centerIn: parent
       text: cycleButton.glyph
       color: cycleMouse.containsMouse
-        ? Style.hoverStateColor(displayRoot.host.foreground, Color.accent)
+        ? Style.hoverStateColor(displayRoot.host.foreground, Commons.Color.accent)
         : (cycleButton.held ? displayRoot.host.foreground : displayRoot.host.faint)
       font.family: displayRoot.host.fontFamily
       font.pixelSize: Style.font.caption

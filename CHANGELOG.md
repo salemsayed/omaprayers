@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 - 2026-12-16
+
+- Use Omarchy’s palette explicitly so colors resolve correctly on Qt 6.12.
+
 ## 2.5.0 - 2026-09-22
 
 - Add Nojumi (Astronomical Research Center, Qom), local method ID `1000`,

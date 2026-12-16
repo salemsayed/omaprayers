@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -140,7 +141,7 @@ Column {
       text: host.nextPrayer
         ? Model.remaining(host.nextPrayer, host.nowTick, host.language)
         : ""
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: host.nameFontFamily
       font.pixelSize: Style.font.display
       font.bold: true
@@ -176,7 +177,7 @@ Column {
         width: dayStrip.width * modelData.length / 1440
         height: dayStrip.height
         color: isCurrent
-          ? Util.alpha(Color.accent, 0.16)
+          ? Util.alpha(Commons.Color.accent, 0.16)
           : (isNight
             ? Util.alpha(host.foreground, 0.11)
             : Util.alpha(host.foreground, 0.06))
@@ -238,7 +239,7 @@ Column {
       x: horizonRoot.place(host.dayFraction, width)
       width: Style.space(2)
       height: parent.height
-      color: Color.accent
+      color: Commons.Color.accent
 
       Behavior on x {
         NumberAnimation { duration: 400 }
@@ -250,7 +251,7 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Style.space(6)
         height: Style.space(6)
-        color: Color.accent
+        color: Commons.Color.accent
         rotation: 45
       }
     }
@@ -336,7 +337,7 @@ Column {
         readonly property var imsakTiming: modelData.name === "Fajr"
           ? Model.timing(host.todayDay, "Imsak")
           : null
-        readonly property color tone: isNext ? Color.accent
+        readonly property color tone: isNext ? Commons.Color.accent
           : (isCurrent ? host.foreground : (past ? host.faint : host.foreground))
 
         width: dayTable.width
@@ -435,7 +436,7 @@ Column {
               height: parent.height
               radius: 2
               color: tableRow.isCurrent
-                ? Color.accent
+                ? Commons.Color.accent
                 : Util.alpha(host.foreground, 0.42)
             }
           }
@@ -515,7 +516,7 @@ Column {
         x: horizonRoot.place(horizonRoot.nightNowFraction, width)
         width: Style.space(2)
         height: parent.height
-        color: Color.accent
+        color: Commons.Color.accent
       }
     }
 

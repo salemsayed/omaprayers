@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -21,7 +22,7 @@ Column {
       anchors.left: parent.left
       width: parent.width * host.dayFraction
       height: parent.height
-      color: Color.accent
+      color: Commons.Color.accent
       opacity: 0.85
 
       Behavior on width {
@@ -124,7 +125,7 @@ Column {
         readonly property double prayerEpoch: new Date(modelData.value.at).getTime()
         readonly property bool isPast: !isNext && !isCurrent && isFinite(prayerEpoch)
           && prayerEpoch <= host.nowTick.getTime()
-        readonly property color tone: isNext ? Color.accent
+        readonly property color tone: isNext ? Commons.Color.accent
           : (isPast ? host.faint : host.foreground)
 
         width: parent.width
@@ -150,7 +151,7 @@ Column {
             anchors.centerIn: parent
             width: Style.space(2)
             height: Style.space(13)
-            color: Color.accent
+            color: Commons.Color.accent
           }
         }
 
@@ -183,7 +184,7 @@ Column {
             anchors.verticalCenterOffset: Style.space(4)
             text: compactRoot.leaderDots
             color: prayerRow.isNext
-              ? Util.alpha(Color.accent, 0.45)
+              ? Util.alpha(Commons.Color.accent, 0.45)
               : Util.alpha(host.foreground, 0.34)
             font.family: host.fontFamily
             font.pixelSize: Style.font.caption
@@ -212,14 +213,14 @@ Column {
           width: countdownText.implicitWidth + Style.space(8)
           height: Style.space(18)
           radius: Style.cornerRadius
-          color: Util.alpha(Color.accent, 0.17)
+          color: Util.alpha(Commons.Color.accent, 0.17)
 
           Text {
             textFormat: Text.PlainText
             id: countdownText
             anchors.centerIn: parent
             text: Model.remaining(host.nextPrayer, host.nowTick, host.language)
-            color: Color.accent
+            color: Commons.Color.accent
             font.family: host.nameFontFamily
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -247,7 +248,7 @@ Column {
         anchors.centerIn: parent
         width: Style.space(2)
         height: Style.space(13)
-        color: Color.accent
+        color: Commons.Color.accent
       }
     }
 
@@ -257,7 +258,7 @@ Column {
       anchors.left: tomorrowGutter.right
       anchors.baseline: tomorrowTime.baseline
       text: host.isArabic ? "غدًا" : "TOMORROW"
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: host.nameFontFamily
       font.pixelSize: Style.font.caption
       font.bold: true
@@ -271,7 +272,7 @@ Column {
       anchors.baseline: tomorrowTime.baseline
       width: Math.min(implicitWidth, tomorrowRow.width * 0.25)
       text: host.nextPrayer ? Model.label(host.nextPrayer.name, host.language) : ""
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: host.nameFontFamily
       font.pixelSize: Style.font.bodySmall
       font.bold: true
@@ -292,7 +293,7 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: Style.space(4)
         text: compactRoot.leaderDots
-        color: Util.alpha(Color.accent, 0.45)
+        color: Util.alpha(Commons.Color.accent, 0.45)
         font.family: host.fontFamily
         font.pixelSize: Style.font.caption
         wrapMode: Text.NoWrap
@@ -306,7 +307,7 @@ Column {
       anchors.rightMargin: Style.space(5)
       anchors.verticalCenter: parent.verticalCenter
       text: host.nextPrayer ? Model.formatClock(host.nextPrayer.time, host.timeFormat) : ""
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: host.fontFamily
       font.pixelSize: Style.font.bodySmall
       font.bold: true
@@ -319,7 +320,7 @@ Column {
       width: tomorrowCountdownText.implicitWidth + Style.space(8)
       height: Style.space(18)
       radius: Style.cornerRadius
-      color: Util.alpha(Color.accent, 0.17)
+      color: Util.alpha(Commons.Color.accent, 0.17)
 
       Text {
         textFormat: Text.PlainText
@@ -328,7 +329,7 @@ Column {
         text: host.nextPrayer
           ? Model.remaining(host.nextPrayer, host.nowTick, host.language)
           : ""
-        color: Color.accent
+        color: Commons.Color.accent
         font.family: host.nameFontFamily
         font.pixelSize: Style.font.caption
         font.bold: true
