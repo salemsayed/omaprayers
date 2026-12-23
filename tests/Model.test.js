@@ -1,5 +1,7 @@
 const assert = require("node:assert/strict")
+const { readFileSync } = require("node:fs")
 const path = require("node:path")
+const vm = require("node:vm")
 const requireQmlJs = require("./qml-js-loader.js")
 const Model = requireQmlJs(path.join(__dirname, "..", "Model.js"), module)
 
@@ -145,8 +147,71 @@ test("tooltip includes location and time and tolerates an absent method", () => 
   const now = new Date("2026-08-14T12:55:00+03:00")
   const next = Model.nextPrayer(schedule, now)
   assert.equal(Model.tooltip(schedule, next, now, "English", "24-hour"),
-    "Cairo · Dhuhr in 5m (13:00)")
+    "Cairo · Dhuhr in 5m (13:00) · Midnight 00:10")
   assert.equal(Model.tooltip(null, null, now, "English", "24-hour"), "Prayer times unavailable")
+})
+
+const dstSchedule = {
+  ok: true,
+  today: "2026-04-23",
+  tomorrow: "2026-04-24",
+  days: [
+    {
+      date: "2026-04-23",
+      timings: {
+        Isha: value("2026-04-23T19:51:00+02:00", "19:51"),
+        Midnight: value("2026-04-23T23:53:00+02:00", "23:53")
+      }
+    },
+    {
+      date: "2026-04-24",
+      timings: {
+        Fajr: value("2026-04-24T04:46:00+03:00", "04:46"),
+        Midnight: value("2026-04-25T00:53:00+03:00", "00:53")
+      }
+    }
+  ]
+}
+
+test("tooltip keeps tonight's midnight after Isha across a DST change", () => {
+  const now = new Date("2026-04-23T19:52:00+02:00")
+  const next = Model.nextPrayer(dstSchedule, now)
+  assert.equal(next.date, "2026-04-24")
+  assert.equal(Model.tooltip(dstSchedule, next, now, "English", "24-hour", "Cairo"),
+    "Cairo · Fajr in 7h 54m (04:46) · Midnight 23:53")
+})
+
+test("bar text and tooltip follow the midnight and thirds setting", () => {
+  const source = readFileSync(path.join(__dirname, "..", "BarWidget.qml"), "utf8")
+  const settings = {}
+  const context = vm.createContext({
+    Model,
+    schedule: dstSchedule,
+    nowTick: new Date("2026-04-23T19:52:00+02:00"),
+    language: "English",
+    timeFormat: "24-hour",
+    displayLocation: "Cairo",
+    setting: (key, fallback) => settings[key] ?? fallback
+  })
+  for (const name of ["todayDay", "nextPrayer", "showNightMarkers", "midnightTiming", "midnightText", "tooltipText"]) {
+    const match = source.match(new RegExp(`  readonly property \\w+ ${name}: ([\\s\\S]*?)(?=\\n  readonly)`))
+    assert.ok(match, name)
+    Object.defineProperty(context, name, { get: () => vm.runInContext(match[1], context) })
+  }
+  for (const shown of [undefined, true]) {
+    settings.showNightMarkers = shown
+    assert.equal(context.midnightText, "Midnight 23:53")
+    assert.equal(context.tooltipText, "Cairo · Fajr in 7h 54m (04:46) · Midnight 23:53")
+  }
+  settings.showNightMarkers = false
+  assert.equal(context.midnightText, "")
+  assert.equal(context.tooltipText, "Cairo · Fajr in 7h 54m (04:46)")
+})
+
+test("Horizon night labels run in chronological order", () => {
+  const source = readFileSync(path.join(__dirname, "..", "PanelHorizon.qml"), "utf8")
+  assert.deepEqual([...source.matchAll(/markerName: "(\w+)"/g)].map(match => match[1]),
+    ["Maghrib", "Firstthird", "Midnight", "Lastthird", "Fajr"])
 })
 
 test("day and night rows honor visibility and missing values", () => {
@@ -335,9 +400,9 @@ test("tooltip appends the full calculation method from the prayer day", () => {
   }
   const next = Model.nextPrayer(withMethod, now)
   assert.equal(Model.tooltip(withMethod, next, now, "English", "24-hour"),
-    "Cairo · Dhuhr in 5m (13:00) · Egyptian General Authority of Survey")
+    "Cairo · Dhuhr in 5m (13:00) · Midnight 00:10 · Egyptian General Authority of Survey")
   assert.equal(Model.tooltip(withMethod, next, now, "Arabic", "24-hour", "القاهرة"),
-    "القاهرة · الظهر بعد 5 د (13:00) · Egyptian General Authority of Survey")
+    "القاهرة · الظهر بعد 5 د (13:00) · منتصف الليل 00:10 · Egyptian General Authority of Survey")
 })
 
 test("the inherited Omarchy bar tooltip cannot interpret network labels as markup", () => {
@@ -354,7 +419,7 @@ test("the inherited Omarchy bar tooltip cannot interpret network labels as marku
   )
   assert.equal(
     tooltip,
-    "‹b›Remote city‹/b› · Dhuhr in 5m (13:00) · ‹i›Remote method‹/i›"
+    "‹b›Remote city‹/b› · Dhuhr in 5m (13:00) · Midnight 00:10 · ‹i›Remote method‹/i›"
   )
   assert.doesNotMatch(tooltip, /[<>]/)
 })

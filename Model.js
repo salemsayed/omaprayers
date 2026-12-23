@@ -559,7 +559,7 @@ function barText(next, now, language, mode, timeFormat) {
   return prayer + " " + value
 }
 
-function tooltip(schedule, next, now, language, timeFormat, locationOverride) {
+function tooltip(schedule, next, now, language, timeFormat, locationOverride, showNightMarkers) {
   var arabic = text(language) === "Arabic"
   if (!next) return arabic ? "مواقيت الصلاة غير متاحة" : "Prayer times unavailable"
   var location = text(locationOverride)
@@ -568,7 +568,7 @@ function tooltip(schedule, next, now, language, timeFormat, locationOverride) {
   var prayerDay = dayForDate(schedule, next.date) || next.day
   var methodName = prayerDay ? text(prayerDay.methodName) : ""
   var method = methodName ? " \u00b7 " + methodName : ""
-  var midnight = timing(prayerDay, "Midnight")
+  var midnight = showNightMarkers === false ? null : timing(today(schedule), "Midnight")
   var midnightText = midnight
     ? " \u00b7 " + label("Midnight", language) + " " + formatClock(midnight.time, timeFormat)
     : ""
