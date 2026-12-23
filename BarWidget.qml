@@ -33,6 +33,10 @@ BarWidget {
   readonly property real dayFraction: Model.fractionOfDay(todayDay, nowTick)
   readonly property int highlightBeforeMinutes: Math.max(0, Number(setting("highlightBeforeMinutes", 15)))
   readonly property bool unavailable: !schedule || schedule.ok !== true
+  readonly property var midnightTiming: Model.timing(todayDay, "Midnight")
+  readonly property string midnightText: midnightTiming
+    ? Model.label("Midnight", language) + " " + Model.formatClock(midnightTiming.time, timeFormat)
+    : ""
   readonly property string displayText: Model.barText(nextPrayer, nowTick, language, barDisplay, timeFormat)
   readonly property bool iconOnly: displayText === "\ueed3"
   readonly property string tooltipText: Model.tooltip(
@@ -228,7 +232,11 @@ BarWidget {
         textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: root.isArabic ? Style.space(2) : Style.space(1)
-        text: Model.remaining(root.nextPrayer, root.nowTick, root.language)
+        text: {
+          var remaining = Model.remaining(root.nextPrayer, root.nowTick, root.language)
+          if (root.midnightText === "") return remaining
+          return remaining + "  ·  " + root.midnightText
+        }
         color: root.chipForeground
         font.family: root.isArabic ? root.arabicFont : button.fontFamily
         font.pixelSize: Style.font.bodySmall
