@@ -538,6 +538,12 @@ Column {
       }
 
       NightLabel {
+        id: midnightLabel
+        markerName: "Midnight"
+        includeClock: true
+      }
+
+      NightLabel {
         id: lastThirdLabel
         markerName: "Lastthird"
         includeClock: true

@@ -559,7 +559,7 @@ function barText(next, now, language, mode, timeFormat) {
   return prayer + " " + value
 }
 
-function tooltip(schedule, next, now, language, timeFormat, locationOverride) {
+function tooltip(schedule, next, now, language, timeFormat, locationOverride, showNightMarkers) {
   var arabic = text(language) === "Arabic"
   if (!next) return arabic ? "مواقيت الصلاة غير متاحة" : "Prayer times unavailable"
   var location = text(locationOverride)
@@ -568,9 +568,13 @@ function tooltip(schedule, next, now, language, timeFormat, locationOverride) {
   var prayerDay = dayForDate(schedule, next.date) || next.day
   var methodName = prayerDay ? text(prayerDay.methodName) : ""
   var method = methodName ? " \u00b7 " + methodName : ""
+  var midnight = showNightMarkers === false ? null : timing(today(schedule), "Midnight")
+  var midnightText = midnight
+    ? " \u00b7 " + label("Midnight", language) + " " + formatClock(midnight.time, timeFormat)
+    : ""
   var result = prefix + label(next.name, language) + (arabic ? " بعد " : " in ")
     + remaining(next, now, language)
-    + " (" + formatClock(next.time, timeFormat) + ")" + method
+    + " (" + formatClock(next.time, timeFormat) + ")" + midnightText + method
   // Omarchy 4.0.1's shared bar tooltip uses Text.AutoText. Location and
   // calculation-method labels can come from network responses, so neutralize
   // markup delimiters at the inherited rendering boundary.

@@ -29,14 +29,19 @@ BarWidget {
   readonly property string timeFormat: String(setting("timeFormat", "24-hour"))
   readonly property string barDisplay: String(setting("barDisplay", "Strip + countdown"))
   readonly property bool showSunrise: Model.bool(setting("showSunrise", true))
+  readonly property bool showNightMarkers: Model.bool(setting("showNightMarkers", true))
   readonly property var daySegments: Model.daySegments(todayDay, showSunrise)
   readonly property real dayFraction: Model.fractionOfDay(todayDay, nowTick)
   readonly property int highlightBeforeMinutes: Math.max(0, Number(setting("highlightBeforeMinutes", 15)))
   readonly property bool unavailable: !schedule || schedule.ok !== true
+  readonly property var midnightTiming: showNightMarkers ? Model.timing(todayDay, "Midnight") : null
+  readonly property string midnightText: midnightTiming
+    ? Model.label("Midnight", language) + " " + Model.formatClock(midnightTiming.time, timeFormat)
+    : ""
   readonly property string displayText: Model.barText(nextPrayer, nowTick, language, barDisplay, timeFormat)
   readonly property bool iconOnly: displayText === "\ueed3"
   readonly property string tooltipText: Model.tooltip(
-    schedule, nextPrayer, nowTick, language, timeFormat, displayLocation
+    schedule, nextPrayer, nowTick, language, timeFormat, displayLocation, showNightMarkers
   )
   readonly property bool prayerSoon: isFinite(minutesToNext) && minutesToNext >= 0 && minutesToNext <= highlightBeforeMinutes
   readonly property bool stripModeActive: barDisplay === "Strip + countdown" && !root.vertical
@@ -228,7 +233,11 @@ BarWidget {
         textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: root.isArabic ? Style.space(2) : Style.space(1)
-        text: Model.remaining(root.nextPrayer, root.nowTick, root.language)
+        text: {
+          var remaining = Model.remaining(root.nextPrayer, root.nowTick, root.language)
+          if (root.midnightText === "") return remaining
+          return remaining + "  ·  " + root.midnightText
+        }
         color: root.chipForeground
         font.family: root.isArabic ? root.arabicFont : button.fontFamily
         font.pixelSize: Style.font.bodySmall
